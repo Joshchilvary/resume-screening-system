@@ -1,41 +1,85 @@
 ﻿{% extends 'matcher/base.html' %}
+{% block title %}Analytics | Resume Matcher{% endblock %}
 {% block content %}
-<div class="container mt-5">
-  <h2 class="text-center mb-4">Match Analytics Dashboard</h2>
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Analytics</div>
+    <h1 class="page-title">Screening analytics</h1>
+    <p class="page-subtitle">Track screening volume, average scores, and match quality across your runs.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'screening' %}" class="btn-app btn-primary-app">New screening</a>
+  </div>
+</div>
 
-  <div class="row text-center mb-4">
-    <div class="col-md-4">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h5>Total Resumes Processed</h5>
-          <p class="display-6">{{ total_resumes }}</p>
-        </div>
+<div class="row g-4 mb-4">
+  <div class="col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon primary" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg>
       </div>
+      <div class="stat-label">Total resumes processed</div>
+      <div class="stat-value">{{ total_resumes }}</div>
+      <p class="stat-meta">Candidates evaluated across saved runs</p>
     </div>
-    <div class="col-md-4">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h5>Average Match Score</h5>
-          <p class="display-6">{{ average_score }}</p>
-        </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon neutral" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16"/><path d="m7 14 3-3 3 3 5-7"/></svg>
       </div>
+      <div class="stat-label">Average match score</div>
+      <div class="stat-value">{{ average_score }}</div>
+      <p class="stat-meta">Average score across screening runs</p>
     </div>
-    <div class="col-md-4">
-      <div class="card shadow-sm">
-        <div class="card-body">
-          <h5>Good Matches</h5>
-          <p class="display-6">{{ good_matches }}</p>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon success" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-5"/><circle cx="12" cy="12" r="8"/></svg>
+      </div>
+      <div class="stat-label">Good matches</div>
+      <div class="stat-value" style="color: var(--success);">{{ good_matches }}</div>
+      <p class="stat-meta">Candidates scoring 0.50 or above</p>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon danger" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></svg>
+      </div>
+      <div class="stat-label">Poor matches</div>
+      <div class="stat-value" style="color: var(--danger);">{{ bad_matches }}</div>
+      <p class="stat-meta">Candidates below the good-match threshold</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-xl-7">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h2 class="panel-title">Average score by job description</h2>
+        <p class="panel-subtitle">Compare average screening scores across job descriptions.</p>
+      </div>
+      <div class="chart-card-body">
+        <div class="chart-container">
+          <canvas id="scoreChart" aria-label="Bar chart showing average match score by job description" role="img"></canvas>
         </div>
       </div>
     </div>
   </div>
-
-  <div class="row">
-    <div class="col-md-6 mb-4">
-      <canvas id="scoreChart"></canvas>
-    </div>
-    <div class="col-md-6 mb-4">
-      <canvas id="matchQualityChart"></canvas>
+  <div class="col-xl-5">
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h2 class="panel-title">Match quality distribution</h2>
+        <p class="panel-subtitle">Good matches compared with poor matches.</p>
+      </div>
+      <div class="chart-card-body">
+        <div class="chart-container">
+          <canvas id="matchQualityChart" aria-label="Pie chart showing good matches versus other matches" role="img"></canvas>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -47,7 +91,9 @@
   data-good-matches="{{ good_matches }}"
   data-bad-matches="{{ bad_matches }}"
 ></div>
+{% endblock %}
 
+{% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
@@ -57,6 +103,9 @@
     const goodMatches = Number(analyticsEl.dataset.goodMatches || 0);
     const badMatches = Number(analyticsEl.dataset.badMatches || 0);
 
+    Chart.defaults.font.family = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+    Chart.defaults.color = "#64748B";
+
     new Chart(document.getElementById("scoreChart"), {
       type: "bar",
       data: {
@@ -65,23 +114,63 @@
           {
             label: "Average Match Score",
             data: scores,
-            backgroundColor: "#4e73df",
+            backgroundColor: "rgba(99, 102, 241, 0.82)",
+            hoverBackgroundColor: "rgba(79, 70, 229, 0.95)",
+            borderRadius: 8,
+            borderSkipped: false,
+            maxBarThickness: 56,
           },
         ],
       },
-      options: { responsive: true, scales: { y: { beginAtZero: true, max: 1 } } },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#172033", padding: 10, cornerRadius: 8 },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 1,
+            ticks: { stepSize: 0.2 },
+            grid: { color: "#E8EDF5" },
+            border: { display: false },
+          },
+          x: {
+            grid: { display: false },
+            border: { display: false },
+          },
+        },
+      },
     });
 
     new Chart(document.getElementById("matchQualityChart"), {
-      type: "pie",
+      type: "doughnut",
       data: {
-        labels: ["Good Matches", "Other Matches"],
+        labels: ["Good Matches", "Poor Matches"],
         datasets: [
           {
             data: [goodMatches, badMatches],
-            backgroundColor: ["#1cc88a", "#e74a3b"],
+            backgroundColor: ["#16A34A", "#DC2626"],
+            hoverBackgroundColor: ["#15803D", "#B91C1C"],
+            borderColor: "#FFFFFF",
+            borderWidth: 4,
+            hoverOffset: 4,
           },
         ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "68%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: { usePointStyle: true, pointStyle: "circle", padding: 18, boxWidth: 8 },
+          },
+          tooltip: { backgroundColor: "#172033", padding: 10, cornerRadius: 8 },
+        },
       },
     });
   });

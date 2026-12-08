@@ -1,49 +1,103 @@
 ﻿{% extends 'matcher/base.html' %}
+{% block title %}Screening History | Resume Matcher{% endblock %}
 {% block content %}
-<div class="container mt-5">
-  <h2 class="mb-4 text-center">Match History</h2>
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">History</div>
+    <h1 class="page-title">Screening history</h1>
+    <p class="page-subtitle">Review previous screening runs, download reports, and manage saved results.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'screening' %}" class="btn-app btn-primary-app">New screening</a>
+  </div>
+</div>
 
-  <form method="get" class="d-flex mb-3">
-    <input
-      type="text"
-      name="q"
-      value="{{ query }}"
-      class="form-control me-2"
-      placeholder="Search by Job Description"
-    />
-    <button class="btn btn-primary" type="submit">Search</button>
-  </form>
+<div class="panel mb-4">
+  <div class="panel-body">
+    <form method="get" class="search-bar" role="search">
+      <div class="search-input-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          class="form-control"
+          placeholder="Search by job description name"
+          aria-label="Search by job description name"
+        />
+      </div>
+      <button class="btn-app btn-primary-app" type="submit">Search</button>
+      {% if query %}
+      <a class="btn-app btn-outline-app" href="{% url 'history' %}">Clear</a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Saved screening runs</h2>
+      <p class="panel-subtitle">
+        {% if total_results %}{{ total_results }} run{{ total_results|pluralize }} found{% else %}No runs found{% endif %}{% if query %} for "{{ query }}"{% endif %}.
+      </p>
+    </div>
+  </div>
 
   {% if history %}
-  <div class="row row-cols-1 row-cols-md-2 g-4">
-    {% for item in history %}
-    <div class="col">
-      <div class="card shadow-sm h-100">
-        <div class="card-body">
-          <h5 class="card-title">{{ item.job_description }}</h5>
-          <p><strong>Resume ZIP:</strong> {{ item.resume_zip }}</p>
-          <p class="card-text">{{ item.created_at|date:"Y-m-d H:i" }}</p>
-          <p class="card-text small text-muted mb-3">Candidates: {{ item.total_candidates }} | Avg score: {{ item.average_score }}</p>
-          <a href="{% url 'view_result' item.id %}" class="btn btn-sm btn-info">View</a>
-          <a href="{% url 'download_result' item.id %}" class="btn btn-sm btn-primary">Download</a>
-          <form method="post" style="display: inline">
-            {% csrf_token %}
-            <input type="hidden" name="delete_run_id" value="{{ item.id }}" />
-            <button
-              type="submit"
-              class="btn btn-sm btn-danger"
-              onclick="return confirm('Delete this screening run?')"
-            >
-              Delete
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
+  <div class="table-wrap">
+    <table class="table-app">
+      <thead>
+        <tr>
+          <th>Job description</th>
+          <th>Resume ZIP</th>
+          <th>Date</th>
+          <th>Candidates</th>
+          <th>Avg. score</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in history %}
+        <tr>
+          <td>
+            <div class="fw-semibold">{{ item.job_description }}</div>
+          </td>
+          <td class="text-muted">{{ item.resume_zip }}</td>
+          <td class="text-muted">{{ item.created_at|date:"M d, Y H:i" }}</td>
+          <td>{{ item.total_candidates }}</td>
+          <td><span class="score-pill {% if item.average_score >= 0.5 %}good{% else %}bad{% endif %}">{{ item.average_score }}</span></td>
+          <td>
+            <div class="action-row">
+              <a href="{% url 'view_result' item.id %}" class="btn-app btn-outline-app btn-sm-app">View</a>
+              <a href="{% url 'download_result' item.id %}" class="btn-app btn-outline-app btn-sm-app">Download</a>
+              <form method="post" class="inline-form">
+                {% csrf_token %}
+                <input type="hidden" name="delete_run_id" value="{{ item.id }}" />
+                <button
+                  type="submit"
+                  class="btn-app btn-ghost-danger btn-sm-app"
+                  onclick="return confirm('Delete this screening run?')"
+                >
+                  Delete
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
   {% else %}
-  <div class="alert alert-info text-center">No match history found.</div>
+  <div class="empty-state">
+    <div class="empty-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+    </div>
+    <h3 class="empty-title">No screening history yet</h3>
+    <p class="empty-text">{% if query %}No screening runs matched your search. Try a different job description name.{% else %}When you run a screening, your results will appear here for easy review and download.{% endif %}</p>
+    <a href="{% url 'screening' %}" class="btn-app btn-primary-app">Start a screening</a>
+  </div>
   {% endif %}
 </div>
 {% endblock %}

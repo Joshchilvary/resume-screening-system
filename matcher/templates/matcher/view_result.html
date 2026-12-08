@@ -1,15 +1,41 @@
 ﻿{% extends 'matcher/base.html' %}
+{% block title %}Screening Report | Resume Matcher{% endblock %}
 {% block content %}
-<div class="container mt-5">
-  <h3 class="mb-4 text-center">Viewing Result: {{ filename }}</h3>
-
-  <div class="card shadow-sm p-4">
-    <pre style="white-space: pre-wrap">{{ content }}</pre>
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Screening report</div>
+    <h1 class="page-title">Match report</h1>
+    <p class="page-subtitle">Review the saved output for this screening run.</p>
   </div>
+  <div class="page-actions">
+    <a href="{% url 'download_result' run.id %}" class="btn-app btn-primary-app">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span>Download report</span>
+    </a>
+    <a href="{% url 'history' %}" class="btn-app btn-outline-app">Back to history</a>
+  </div>
+</div>
 
-  <div class="mt-4 text-center d-flex gap-2 justify-content-center">
-    <a href="{% url 'download_result' run.id %}" class="btn btn-primary">Download</a>
-    <a href="{% url 'history' %}" class="btn btn-secondary">Back to History</a>
+<div class="panel mb-4">
+  <div class="panel-body">
+    <ul class="report-meta">
+      <li><strong>Job description:</strong> {{ run.job_description_name }}</li>
+      <li><strong>Resume ZIP:</strong> {{ run.resume_zip_name }}</li>
+      <li><strong>Created:</strong> {{ run.created_at|date:"M d, Y H:i" }}</li>
+      <li><strong>File:</strong> {{ filename }}</li>
+    </ul>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Report details</h2>
+      <p class="panel-subtitle">Saved screening output for this run.</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    <pre class="report-pre">{{ content }}</pre>
   </div>
 </div>
 {% endblock %}

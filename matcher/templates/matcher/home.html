@@ -1,14 +1,94 @@
 {% extends 'matcher/base.html' %}
+{% block title %}Dashboard | Resume Matcher{% endblock %}
 {% block content %}
-<div class="text-center">
-  <h1 class="display-5 fw-bold">Welcome to Resume Matcher</h1>
-  <p class="lead">Easily match and rank resumes against job descriptions.</p>
-  {% if user.is_authenticated %}
-  <a href="{% url 'screening' %}" class="btn btn-primary btn-lg m-2">Go to Resume Screening</a>
-  <a href="{% url 'history' %}" class="btn btn-secondary btn-lg m-2">Go to History</a>
-  {% else %}
-  <a href="{% url 'login' %}" class="btn btn-primary btn-lg m-2">Log in</a>
-  <a href="{% url 'register' %}" class="btn btn-outline-secondary btn-lg m-2">Create an account</a>
-  {% endif %}
+{% if user.is_authenticated %}
+<div class="page-header">
+  <div>
+    <div class="page-eyebrow">Dashboard</div>
+    <h1 class="page-title">Welcome back, {{ user.username }}</h1>
+    <p class="page-subtitle">Screen resumes, review past runs, and track matching performance from one workspace.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'screening' %}" class="btn-app btn-primary-app">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span>New Screening</span>
+    </a>
+  </div>
 </div>
+
+<div class="hero-panel mb-4">
+  <div class="page-eyebrow">Resume screening</div>
+  <h2 class="hero-title">Find the strongest candidates faster.</h2>
+  <p class="hero-text">Upload a job description and a ZIP of resumes to rank candidates, review matched skills, and keep a clear record of every screening run.</p>
+  <div class="hero-actions">
+    <a href="{% url 'screening' %}" class="btn-app btn-white">Start a new screening</a>
+    <a href="{% url 'history' %}" class="btn-app btn-hero-outline">View screening history</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6 col-xl-4">
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
+      <h3 class="feature-title">New screening</h3>
+      <p class="feature-text">Upload a job description and resume ZIP, then get ranked results with skill match details.</p>
+      <a class="feature-link" href="{% url 'screening' %}">Open screening <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true" style="background:#ecfdf3;color:#16a34a;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg></div>
+      <h3 class="feature-title">Screening history</h3>
+      <p class="feature-text">Revisit previous runs, download reports, and manage your saved screening records.</p>
+      <a class="feature-link" href="{% url 'history' %}">View history <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="feature-card">
+      <div class="feature-icon" aria-hidden="true" style="background:#fff7ed;color:#d97706;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16"/><path d="M7 16V9"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg></div>
+      <h3 class="feature-title">Analytics</h3>
+      <p class="feature-text">See score trends and good versus poor match outcomes across your screening runs.</p>
+      <a class="feature-link" href="{% url 'analytics' %}">Open analytics <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-10">
+    <div class="hero-panel mb-4">
+      <div class="page-eyebrow">Resume Screening Platform</div>
+      <h1 class="hero-title">Screen resumes with clarity and confidence.</h1>
+      <p class="hero-text">Resume Matcher helps recruiters compare resumes against a job description, surface the strongest candidates, and keep screening results organized in one professional workspace.</p>
+      <div class="hero-actions">
+        <a href="{% url 'register' %}" class="btn-app btn-white">Create an account</a>
+        <a href="{% url 'login' %}" class="btn-app btn-hero-outline">Log in</a>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/></svg></div>
+          <h2 class="feature-title">Upload job requirements</h2>
+          <p class="feature-text mb-0">Use a plain-text job description to define the role and required skills.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true" style="background:#ecfdf3;color:#16a34a;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l2 2 4-5"/><path d="M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></svg></div>
+          <h2 class="feature-title">Rank candidates quickly</h2>
+          <p class="feature-text mb-0">Compare resumes, review matched and missing skills, and focus on the best fits.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon" aria-hidden="true" style="background:#fff7ed;color:#d97706;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16"/><path d="M7 16V9"/><path d="M12 20V4"/><path d="M17 20v-7"/></svg></div>
+          <h2 class="feature-title">Track screening results</h2>
+          <p class="feature-text mb-0">Keep history and analytics in one place so every screening run stays easy to review.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endblock %}
