@@ -7,7 +7,8 @@
     <pre style="white-space: pre-wrap">{{ content }}</pre>
   </div>
 
-  <div class="mt-4 text-center">
+  <div class="mt-4 text-center d-flex gap-2 justify-content-center">
+    <a href="{% url 'download_result' run.id %}" class="btn btn-primary">Download</a>
     <a href="{% url 'history' %}" class="btn btn-secondary">Back to History</a>
   </div>
 </div>

@@ -14,18 +14,6 @@
     <button class="btn btn-primary" type="submit">Search</button>
   </form>
 
-  <form method="post" class="mb-3">
-    {% csrf_token %}
-    <button
-      name="clear_all"
-      class="btn btn-danger w-100"
-      onclick="return confirm('Clear all history?')"
-      type="submit"
-    >
-      Clear All History
-    </button>
-  </form>
-
   {% if history %}
   <div class="row row-cols-1 row-cols-md-2 g-4">
     {% for item in history %}
@@ -34,16 +22,17 @@
         <div class="card-body">
           <h5 class="card-title">{{ item.job_description }}</h5>
           <p><strong>Resume ZIP:</strong> {{ item.resume_zip }}</p>
-          <p class="card-text">{{ item.timestamp }}</p>
-          <a href="{% url 'view_result' item.file %}" class="btn btn-sm btn-info">View</a>
-          <a href="{% url 'download_result' item.file %}" class="btn btn-sm btn-primary">Download</a>
+          <p class="card-text">{{ item.created_at|date:"Y-m-d H:i" }}</p>
+          <p class="card-text small text-muted mb-3">Candidates: {{ item.total_candidates }} | Avg score: {{ item.average_score }}</p>
+          <a href="{% url 'view_result' item.id %}" class="btn btn-sm btn-info">View</a>
+          <a href="{% url 'download_result' item.id %}" class="btn btn-sm btn-primary">Download</a>
           <form method="post" style="display: inline">
             {% csrf_token %}
-            <input type="hidden" name="delete_file" value="{{ item.file }}" />
+            <input type="hidden" name="delete_run_id" value="{{ item.id }}" />
             <button
               type="submit"
               class="btn btn-sm btn-danger"
-              onclick="return confirm('Delete this file?')"
+              onclick="return confirm('Delete this screening run?')"
             >
               Delete
             </button>

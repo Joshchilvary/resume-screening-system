@@ -1,5 +1,7 @@
 ﻿from django import forms
 from django.conf import settings
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.contrib.auth.models import User
 
 
 class ResumeMatchForm(forms.Form):
@@ -31,3 +33,34 @@ class ResumeMatchForm(forms.Form):
         if uploaded.size > max_size:
             raise forms.ValidationError(f'ZIP file is too large (max {max_size // (1024 * 1024)} MB).')
         return uploaded
+
+
+class RegisterForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ('username', 'password1', 'password2')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            css = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = (css + ' form-control').strip()
+            field.widget.attrs.setdefault('autocomplete', 'off')
+        self.fields['username'].widget.attrs.setdefault('autofocus', True)
+
+    def clean_username(self):
+        username = (self.cleaned_data.get('username') or '').strip()
+        if not username:
+            raise forms.ValidationError('Username is required.')
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError('A user with that username already exists.')
+        return username
+
+
+class LoginForm(AuthenticationForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            css = field.widget.attrs.get('class', '')
+            field.widget.attrs['class'] = (css + ' form-control').strip()
+        self.fields['username'].widget.attrs.setdefault('autofocus', True)
