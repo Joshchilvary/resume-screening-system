@@ -1,0 +1,60 @@
+﻿{% extends 'matcher/base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="mb-4 text-center">Match History</h2>
+
+  <form method="get" class="d-flex mb-3">
+    <input
+      type="text"
+      name="q"
+      value="{{ query }}"
+      class="form-control me-2"
+      placeholder="Search by Job Description"
+    />
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+
+  <form method="post" class="mb-3">
+    {% csrf_token %}
+    <button
+      name="clear_all"
+      class="btn btn-danger w-100"
+      onclick="return confirm('Clear all history?')"
+      type="submit"
+    >
+      Clear All History
+    </button>
+  </form>
+
+  {% if history %}
+  <div class="row row-cols-1 row-cols-md-2 g-4">
+    {% for item in history %}
+    <div class="col">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ item.job_description }}</h5>
+          <p><strong>Resume ZIP:</strong> {{ item.resume_zip }}</p>
+          <p class="card-text">{{ item.timestamp }}</p>
+          <a href="{% url 'view_result' item.file %}" class="btn btn-sm btn-info">View</a>
+          <a href="{% url 'download_result' item.file %}" class="btn btn-sm btn-primary">Download</a>
+          <form method="post" style="display: inline">
+            {% csrf_token %}
+            <input type="hidden" name="delete_file" value="{{ item.file }}" />
+            <button
+              type="submit"
+              class="btn btn-sm btn-danger"
+              onclick="return confirm('Delete this file?')"
+            >
+              Delete
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="alert alert-info text-center">No match history found.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+﻿{% extends 'matcher/base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <h3 class="mb-4 text-center">Viewing Result: {{ filename }}</h3>
+
+  <div class="card shadow-sm p-4">
+    <pre style="white-space: pre-wrap">{{ content }}</pre>
+  </div>
+
+  <div class="mt-4 text-center">
+    <a href="{% url 'history' %}" class="btn btn-secondary">Back to History</a>
+  </div>
+</div>
+{% endblock %}

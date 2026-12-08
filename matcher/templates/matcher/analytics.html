@@ -1,0 +1,89 @@
+﻿{% extends 'matcher/base.html' %}
+{% block content %}
+<div class="container mt-5">
+  <h2 class="text-center mb-4">Match Analytics Dashboard</h2>
+
+  <div class="row text-center mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>Total Resumes Processed</h5>
+          <p class="display-6">{{ total_resumes }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>Average Match Score</h5>
+          <p class="display-6">{{ average_score }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5>Good Matches</h5>
+          <p class="display-6">{{ good_matches }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-4">
+      <canvas id="scoreChart"></canvas>
+    </div>
+    <div class="col-md-6 mb-4">
+      <canvas id="matchQualityChart"></canvas>
+    </div>
+  </div>
+</div>
+
+{{ job_names|json_script:"analytics-job-names" }}
+{{ scores|json_script:"analytics-scores" }}
+<div
+  id="analytics-data"
+  data-good-matches="{{ good_matches }}"
+  data-bad-matches="{{ bad_matches }}"
+></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const analyticsEl = document.getElementById("analytics-data");
+    const jobNames = JSON.parse(document.getElementById("analytics-job-names").textContent || "[]");
+    const scores = JSON.parse(document.getElementById("analytics-scores").textContent || "[]");
+    const goodMatches = Number(analyticsEl.dataset.goodMatches || 0);
+    const badMatches = Number(analyticsEl.dataset.badMatches || 0);
+
+    new Chart(document.getElementById("scoreChart"), {
+      type: "bar",
+      data: {
+        labels: jobNames,
+        datasets: [
+          {
+            label: "Average Match Score",
+            data: scores,
+            backgroundColor: "#4e73df",
+          },
+        ],
+      },
+      options: { responsive: true, scales: { y: { beginAtZero: true, max: 1 } } },
+    });
+
+    new Chart(document.getElementById("matchQualityChart"), {
+      type: "pie",
+      data: {
+        labels: ["Good Matches", "Other Matches"],
+        datasets: [
+          {
+            data: [goodMatches, badMatches],
+            backgroundColor: ["#1cc88a", "#e74a3b"],
+          },
+        ],
+      },
+    });
+  });
+</script>
+{% endblock %}
