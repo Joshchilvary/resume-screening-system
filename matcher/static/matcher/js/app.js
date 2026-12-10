@@ -2,6 +2,21 @@ document.addEventListener('DOMContentLoaded', function () {
   var sidebar = document.getElementById('appSidebar');
   var overlay = document.getElementById('sidebarOverlay');
   var toggle = document.getElementById('menuToggle');
+  var authMenu = document.getElementById('authMenu');
+  var authMenuToggle = document.getElementById('authMenuToggle');
+
+  function setAuthMenuOpen(isOpen) {
+    if (!authMenu || !authMenuToggle) return;
+    authMenu.classList.toggle('open', isOpen);
+    authMenuToggle.setAttribute('aria-expanded', String(isOpen));
+    authMenuToggle.setAttribute('aria-label', isOpen ? 'Close account navigation' : 'Open account navigation');
+  }
+
+  if (authMenuToggle) {
+    authMenuToggle.addEventListener('click', function () {
+      setAuthMenuOpen(!authMenu.classList.contains('open'));
+    });
+  }
 
   function openSidebar() {
     if (sidebar) sidebar.classList.add('open');
@@ -22,6 +37,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (overlay) overlay.addEventListener('click', closeSidebar);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeSidebar();
+    if (e.key === 'Escape') setAuthMenuOpen(false);
   });
 
   function bindFileInput(input, targetId) {
